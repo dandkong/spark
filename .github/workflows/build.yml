@@ -49,7 +49,7 @@ jobs:
           workspaces: ./src-tauri -> target
 
       - name: install frontend dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: build app
         run: bun run tauri build ${{ matrix.args }}

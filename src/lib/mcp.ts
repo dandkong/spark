@@ -1,6 +1,7 @@
 import { createMCPClient, type MCPClient } from "@ai-sdk/mcp";
 import type { ToolSet } from "ai";
 import type { MCPServerConfig } from "@/types";
+import { runtimeFetch } from "./runtime-fetch";
 
 type MCPRuntime = {
   signature: string;
@@ -32,16 +33,6 @@ export type MCPServerStatus = {
 };
 
 const MCP_SERVER_INIT_TIMEOUT_MS = 15_000;
-
-const isTauriRuntime = () =>
-  typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
-
-const mcpFetch: typeof fetch = async (input, init) => {
-  if (!isTauriRuntime()) return globalThis.fetch(input, init);
-
-  const { fetch: tauriFetch } = await import("@tauri-apps/plugin-http");
-  return tauriFetch(input, init);
-};
 
 type PendingMCPRuntime = {
   signature: string;
@@ -250,7 +241,7 @@ async function connectServer(server: MCPServerConfig) {
         url: server.url,
         headers: server.headers,
         fetch: (input, init) =>
-          mcpFetch(input, {
+          runtimeFetch(input, {
             ...init,
             signal: abortController.signal,
           }),

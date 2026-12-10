@@ -32,7 +32,11 @@ bun run tauri
 
 除非遇到 Bun 不兼容、项目脚本明确要求，或用户特别指定，否则不要主动切换到 npm / pnpm / yarn。
 
-### 2. UI 优先使用 AI Elements 或 shadcn/ui 原生样式
+### 2. Tauri 依赖两端一起升级
+
+升级 `@tauri-apps/api` 或 Tauri 插件时，对照 `bun.lock` 和 `src-tauri/Cargo.lock` 的实际版本：`@tauri-apps/api` 对应 Rust 的 `tauri`，`@tauri-apps/plugin-*` 对应 `tauri-plugin-*`，对应包的 major/minor 必须一致。Tauri CLI 随桌面栈一起验证。不能同步更新 Rust 锁文件并验证桌面打包时，保留整组 Tauri 依赖，其他前端依赖可以单独升级。
+
+### 3. UI 优先使用 AI Elements 或 shadcn/ui 原生样式
 
 实现界面、交互组件、聊天组件、模型选择器、输入框、弹窗等 UI 时，优先使用项目已有的 AI Elements 或 shadcn/ui 组件与样式体系。
 
@@ -44,7 +48,7 @@ bun run tauri
 4. 使用 Tailwind CSS 进行少量组合样式
 5. 自定义复杂样式或新建组件
 
-### 3. 动画优先使用 Motion
+### 4. 动画优先使用 Motion
 
 实现加载、过渡、进入/退出、状态反馈等动画时，优先使用项目已有的 Motion / Framer Motion。
 

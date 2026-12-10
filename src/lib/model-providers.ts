@@ -9,6 +9,7 @@ import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { createZai } from "@ai-sdk/zai";
 import { createMiniMax } from "@ai-sdk/minimax";
 import type { ProviderOptions } from "@ai-sdk/provider-utils";
+import { runtimeFetch } from "./runtime-fetch";
 import type { ModelSelectorLogoProps } from "@/components/ai-elements/model-selector";
 import type {
   ModelProviderConfig,
@@ -399,36 +400,39 @@ export function createProviderLanguageModel(
   provider: ModelProviderConfig,
   modelId: string,
 ) {
-  const apiKey = provider.apiKey;
-  const baseURL = provider.baseURL?.trim() || undefined;
+  const options = {
+    apiKey: provider.apiKey,
+    baseURL: provider.baseURL?.trim() || undefined,
+    fetch: runtimeFetch,
+  };
   const providerType = provider.type ?? provider.id;
 
   switch (providerType) {
     case "deepseek":
-      return createDeepSeek({ apiKey, baseURL })(modelId);
+      return createDeepSeek(options)(modelId);
     case "openai":
-      return createOpenAI({ apiKey, baseURL })(modelId);
+      return createOpenAI(options)(modelId);
     case "google":
-      return createGoogleGenerativeAI({ apiKey, baseURL })(modelId);
+      return createGoogleGenerativeAI(options)(modelId);
     case "moonshotai":
-      return createMoonshotAI({ apiKey, baseURL })(modelId);
+      return createMoonshotAI(options)(modelId);
     case "alibaba":
-      return createAlibaba({ apiKey, baseURL })(modelId);
+      return createAlibaba(options)(modelId);
     case "anthropic":
-      return createAnthropic({ apiKey, baseURL })(modelId);
+      return createAnthropic(options)(modelId);
     case "xai":
-      return createXai({ apiKey, baseURL })(modelId);
+      return createXai(options)(modelId);
     case "openrouter":
-      return createOpenRouter({ apiKey, baseURL }).chat(modelId);
+      return createOpenRouter(options).chat(modelId);
     case "zhipuai":
-      return createZai({ apiKey, baseURL })(modelId);
+      return createZai(options)(modelId);
     case "minimax":
-      return createMiniMax({ apiKey, baseURL })(modelId);
+      return createMiniMax(options)(modelId);
     case "openai-compatible":
-      return createOpenAI({ apiKey, baseURL }).chat(modelId);
+      return createOpenAI(options).chat(modelId);
     case "openai-responses":
-      return createOpenAI({ apiKey, baseURL }).responses(modelId);
+      return createOpenAI(options).responses(modelId);
     default:
-      return createOpenAI({ apiKey, baseURL }).chat(modelId);
+      return createOpenAI(options).chat(modelId);
   }
 }
