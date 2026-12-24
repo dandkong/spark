@@ -23,6 +23,8 @@ const enUS = {
   "settings.general.language": "Language",
   "settings.general.display": "Display",
   "settings.general.chatFontSize": "Chat font size",
+  "settings.general.generativeUI": "Generative UI",
+  "settings.general.generativeUIDesc": "Allow assistants to render inline cards, diagrams, and interactive components",
   "settings.assistants.title": "Assistants",
   "settings.assistants.new": "New",
   "settings.mcp.new": "New",

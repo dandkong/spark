@@ -2,6 +2,7 @@ import type { UserPreferences } from "@/lib/preferences-storage";
 import type { LanguagePreference } from "@/i18n";
 import { useI18n } from "@/i18n";
 import { Slider } from "@/components/ui/slider";
+import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -75,6 +76,25 @@ export default function GeneralSettings({
               value={[settings.chatMessageFontSize]}
               onValueChange={([chatMessageFontSize]) =>
                 onChange({ ...settings, chatMessageFontSize })
+              }
+            />
+          </div>
+        </section>
+
+        <section className="grid gap-3 rounded-lg border p-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="grid gap-1">
+              <span className="text-sm font-medium">
+                {t("settings.general.generativeUI")}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                {t("settings.general.generativeUIDesc")}
+              </span>
+            </div>
+            <Switch
+              checked={settings.generativeUI}
+              onCheckedChange={(generativeUI) =>
+                onChange({ ...settings, generativeUI })
               }
             />
           </div>

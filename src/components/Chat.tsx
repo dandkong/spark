@@ -85,6 +85,11 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react";
+import { SPEC_DATA_PART_TYPE } from "@json-render/core";
+import { useJsonRenderMessage, type DataPart } from "@json-render/react";
+import { buildGenuiInstructions } from "@/lib/genui/catalog";
+import { createJsonRenderTransport } from "@/lib/genui/transport";
+import { GenUIRenderer } from "@/components/genui/GenUIRenderer";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { motion } from "framer-motion";
 import { useStickToBottomContext } from "use-stick-to-bottom";
@@ -108,7 +113,7 @@ import {
 import { getCachedMCPTools } from "@/lib/mcp";
 import { useI18n } from "@/i18n";
 
-function buildAssistantInstructions(systemPrompt: string) {
+function buildAssistantInstructions(systemPrompt: string, enableGenui: boolean) {
   const now = new Date();
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "local";
   const currentDate = new Intl.DateTimeFormat("en-CA", {
@@ -118,7 +123,12 @@ function buildAssistantInstructions(systemPrompt: string) {
     day: "2-digit",
   }).format(now);
 
-  return `${systemPrompt.trimEnd()}\n\n---\nRuntime context:\n- Current date: ${currentDate}, ${formatUtcOffset(now)}`;
+  const base = `${systemPrompt.trimEnd()}\n\n---\nRuntime context:\n- Current date: ${currentDate}, ${formatUtcOffset(now)}`;
+  if (!enableGenui) {
+    return base;
+  }
+
+  return `${base}\n\n---\n${buildGenuiInstructions()}`;
 }
 
 function formatUtcOffset(date: Date) {
@@ -138,6 +148,7 @@ type ChatProps = {
   model: string;
   messages: AppChatMessage[];
   messageFontSize: number;
+  genuiEnabled: boolean;
   reasoningMode: ReasoningMode;
   mcpServers: MCPServerConfig[];
   isActive: boolean;
@@ -158,6 +169,7 @@ export default memo(function Chat({
   model,
   messages: initialMessages,
   messageFontSize,
+  genuiEnabled,
   reasoningMode,
   mcpServers,
   isActive,
@@ -205,7 +217,10 @@ export default memo(function Chat({
   /** 全局偏好在当前供应商下的生效表达（偏好本身不动，只影响显示/高亮）。 */ // removed: UI 与发送层已被 handleModelChange 固化到同一档，无需再塌缩显示
   const getReasoningModeLabel = (mode: ReasoningMode) =>
     reasoningModeLabels[mode];
-  const assistantInstructions = buildAssistantInstructions(assistant.systemPrompt);
+  const assistantInstructions = useMemo(
+    () => buildAssistantInstructions(assistant.systemPrompt, genuiEnabled),
+    [assistant.systemPrompt, genuiEnabled],
+  );
   const providerOptions = useMemo(
     () => createProviderOptions(effectiveProvider, reasoningMode),
     [effectiveProvider, reasoningMode],
@@ -235,7 +250,10 @@ export default memo(function Chat({
   );
 
   const transport = useMemo(
-    () => new DirectChatTransport({ agent, sendReasoning: true }),
+    () =>
+      createJsonRenderTransport(
+        new DirectChatTransport({ agent, sendReasoning: true }),
+      ),
     [agent],
   );
 
@@ -490,12 +508,12 @@ export default memo(function Chat({
   );
 
   return (
-    <div className="relative flex size-full flex-col overflow-hidden px-4">
+    <div className="relative flex size-full flex-col overflow-hidden">
 
       {/* Conversation */}
       {messages.length > 0 && (
-      <Conversation>
-        <ConversationContent>
+      <Conversation className="size-full">
+        <ConversationContent className="px-8 pt-4 pb-48">
           {conversationTurns.map((turn) => {
             const assistantMessage = turn.assistant;
             const userIndex = messages.findIndex(
@@ -573,6 +591,18 @@ export default memo(function Chat({
                       isStreaming={assistantIsGenerating}
                       message={assistantMessage}
                       messageFontSize={messageFontSize}
+                      onSubmitToChat={({ prompt, state }) => {
+                        const parts: string[] = [];
+                        if (prompt) parts.push(prompt);
+                        if (state && Object.keys(state).length > 0) {
+                          parts.push(
+                            `\`\`\`json\n${JSON.stringify(state, null, 2)}\n\`\`\``,
+                          );
+                        }
+                        if (parts.length > 0) {
+                          void sendMessage({ text: parts.join("\n\n") });
+                        }
+                      }}
                     />
                     {!assistantIsGenerating && (
                       <motion.div
@@ -608,13 +638,13 @@ export default memo(function Chat({
           {isWaitingForAssistant && <AssistantLoadingMessage />}
         </ConversationContent>
         <ConversationScrollController scrollToBottomRef={scrollToBottomRef} />
-        <ConversationScrollButton />
+        <ConversationScrollButton className="bottom-48 z-30 shadow-md" />
       </Conversation>
       )}
 
       {/* Welcome + Input area */}
       {messages.length === 0 && (
-        <div className="flex flex-1 items-center justify-center text-xl text-foreground">
+        <div className="flex flex-1 items-center justify-center px-8 pb-40 text-xl text-foreground">
           <TypewriterText
             key={`${assistant.id}:${isActive ? "active" : "inactive"}`}
             text="⚡ Let's spark something new !"
@@ -624,13 +654,18 @@ export default memo(function Chat({
 
       {/* Input area */}
       {showInput && (
-        <div className="grid shrink-0 gap-4 pt-4">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 bg-gradient-to-t from-background via-background/85 to-transparent px-8 pt-8">
           <motion.div
-            className="w-full pb-4"
+            className="pointer-events-auto w-full pb-4"
             animate={inputSentFeedback ? { scale: 0.995 } : { scale: 1 }}
             transition={{ duration: 0.16, ease: "easeOut" }}
           >
-            <PromptInput onSubmit={handleSubmit} globalDrop multiple>
+            <PromptInput
+              className="rounded-lg bg-background shadow-sm"
+              onSubmit={handleSubmit}
+              globalDrop
+              multiple
+            >
               <PromptInputHeader>
                 <PromptInputAttachmentsDisplay />
               </PromptInputHeader>
@@ -907,6 +942,7 @@ function MessageBody({
   messageFontSize,
   onEditingTextChange,
   onSaveEdit,
+  onSubmitToChat,
 }: {
   editingText?: string | null;
   isStreaming: boolean;
@@ -914,7 +950,18 @@ function MessageBody({
   messageFontSize: number;
   onEditingTextChange?: (text: string) => void;
   onSaveEdit?: () => void;
+  onSubmitToChat?: (payload: {
+    prompt?: string | null;
+    state?: Record<string, unknown>;
+  }) => void;
 }) {
+  const { spec, hasSpec } = useJsonRenderMessage(
+    message.parts as unknown as DataPart[],
+  );
+  const firstSpecPartIndex =
+    message.role === "assistant" && hasSpec
+      ? message.parts.findIndex((part) => part.type === SPEC_DATA_PART_TYPE)
+      : -1;
   const isEmptyAssistantMessage =
     message.role === "assistant" && message.parts.length === 0;
 
@@ -932,7 +979,10 @@ function MessageBody({
 
   return (
     <MessageContent
-      className="text-[length:var(--chat-message-font-size)]"
+      className={cn(
+        "text-[length:var(--chat-message-font-size)]",
+        message.role === "assistant" && "w-full",
+      )}
       style={
         {
           "--chat-message-font-size": `${messageFontSize}px`,
@@ -946,7 +996,11 @@ function MessageBody({
           const isReasoningStreaming = isStreaming && part.state !== "done";
 
           return (
-            <Reasoning key={index} isStreaming={isReasoningStreaming}>
+            <Reasoning
+              key={index}
+              isStreaming={isReasoningStreaming}
+              defaultOpen={false}
+            >
               <ReasoningTrigger />
               <ReasoningContent>{part.text}</ReasoningContent>
             </Reasoning>
@@ -965,8 +1019,34 @@ function MessageBody({
         if (isToolUIPart(part)) {
           return <ToolCallView key={index} part={part} />;
         }
+        if (
+          part.type === SPEC_DATA_PART_TYPE &&
+          index === firstSpecPartIndex &&
+          hasSpec &&
+          spec
+        ) {
+          return (
+            <GenUIRenderer
+              key="genui-spec"
+              spec={spec}
+              loading={isStreaming}
+              onSubmitToChat={onSubmitToChat}
+            />
+          );
+        }
         return null;
       })}
+      {message.role === "assistant" &&
+        hasSpec &&
+        spec &&
+        firstSpecPartIndex === -1 && (
+          <GenUIRenderer
+            key="genui-spec-fallback"
+            spec={spec}
+            loading={isStreaming}
+            onSubmitToChat={onSubmitToChat}
+          />
+        )}
     </MessageContent>
   );
 }

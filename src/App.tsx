@@ -70,6 +70,7 @@ const defaultPreferences: UserPreferences = {
   sidebarCollapsed: false,
   sidebarWidth: 256,
   language: "system",
+  generativeUI: false,
 };
 
 const defaultSettings = {
@@ -615,6 +616,7 @@ function App() {
                         model={model}
                         messages={assistantMessages[assistant.id] ?? EMPTY_MESSAGES}
                         messageFontSize={preferences.chatMessageFontSize}
+                        genuiEnabled={preferences.generativeUI}
                         reasoningMode={assistant.reasoningMode ?? "auto"}
                         mcpServers={mcpServers}
                         isActive={isActive && !isSettingsRoute}

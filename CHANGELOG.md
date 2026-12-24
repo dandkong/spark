@@ -1,5 +1,11 @@
 # 更新日志
 
+## 0.8.0
+
+- GenUI：接入 `@json-render/core`、`@json-render/react` 与 `@json-render/shadcn`，提供 16 个问答场景组件（含新增 `FlowDiagram`、`Steps`、`Metric`、`CodeBlock`）与 `submitToChat` 交互回传；在「设置 → 通用」新增「生成式 UI」开关（默认关闭）。
+- 对话布局：内容区与输入栏统一对齐 `px-8`，助手消息铺满宽度、思考过程默认折叠，滚动条贴右侧边缘且消息内容延伸至悬浮输入栏下方。
+- 依赖：升级 `ai`、`@ai-sdk/*`、`streamdown`、`shiki`、`lucide-react`、`vite` 等前端依赖至最新兼容版本；保留现有 Tauri 依赖版本。
+
 ## 0.7.12
 
 - 网络：桌面端模型请求和 MCP 共用 Tauri 原生 HTTP，修复本地模型代理缺少 CORS 响应头时无法发送消息的问题。

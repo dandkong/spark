@@ -1,9 +1,14 @@
 import type { InferUITools, UIMessage } from "ai";
+import type { SpecDataPart, SPEC_DATA_PART } from "@json-render/core";
 import type { LanguagePreference } from "@/i18n";
+
+export type AppChatDataParts = {
+  [SPEC_DATA_PART]: SpecDataPart;
+};
 
 export type AppChatMessage = UIMessage<
   unknown,
-  never,
+  AppChatDataParts,
   InferUITools<{}>
 >;
 
@@ -20,6 +25,7 @@ export type UserPreferences = {
   activeAssistantId: string;
   chatMessageFontSize: number;
   language: LanguagePreference;
+  generativeUI: boolean;
 };
 
 export type AssistantConfig = {

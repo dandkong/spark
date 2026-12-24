@@ -10,6 +10,7 @@ export type UserPreferences = {
   sidebarCollapsed: boolean;
   sidebarWidth: number;
   language: LanguagePreference;
+  generativeUI: boolean;
 };
 
 let storePromise: Promise<Store> | null = null;
@@ -49,6 +50,10 @@ export async function loadPreferences(
       language: isLanguagePreference(stored.language)
         ? stored.language
         : fallback.language,
+      generativeUI:
+        typeof stored.generativeUI === "boolean"
+          ? stored.generativeUI
+          : fallback.generativeUI,
     };
   } catch {
     return fallback;

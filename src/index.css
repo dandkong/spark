@@ -4,6 +4,7 @@
 @import "@fontsource-variable/geist";
 
 @source "../node_modules/streamdown/dist/*.js";
+@source "../node_modules/@json-render/shadcn/dist/*.mjs";
 
 @custom-variant dark (&:is(.dark *));
 

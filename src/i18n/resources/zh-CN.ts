@@ -23,6 +23,8 @@ const zhCN = {
   "settings.general.language": "语言",
   "settings.general.display": "显示",
   "settings.general.chatFontSize": "聊天字号",
+  "settings.general.generativeUI": "生成式 UI",
+  "settings.general.generativeUIDesc": "允许助手在回答中内联渲染卡片、流程图与交互组件",
   "settings.assistants.title": "助手",
   "settings.assistants.new": "新建",
   "settings.mcp.new": "新建",
