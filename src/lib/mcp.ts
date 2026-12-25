@@ -247,6 +247,10 @@ async function connectServer(server: MCPServerConfig) {
           }),
       },
       onUncaughtError: (error) => {
+        // @ai-sdk/mcp 握手时会先探测新版协议（2026-07-28 的 server/discover），
+        // 只支持旧协议的服务器（如 Exa）会返回 HTTP 400，客户端随后会自动回退到
+        // 2025-11-25 的 initialize 流程；这次探测失败产生的噪音日志直接忽略。
+        if (isProtocolDiscoveryFallbackError(error)) return;
         console.error(`[MCP:${server.id}] Uncaught error`, error);
       },
     }),
@@ -270,6 +274,14 @@ async function connectServer(server: MCPServerConfig) {
   });
 
   return { client, tools: serverToolSet, toolNames };
+}
+
+function isProtocolDiscoveryFallbackError(error: unknown) {
+  return (
+    error instanceof Error &&
+    error.message.includes("MCP HTTP Transport Error") &&
+    /Unsupported protocol version/i.test(error.message)
+  );
 }
 
 async function closeRuntime() {

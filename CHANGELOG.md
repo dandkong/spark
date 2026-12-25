@@ -1,5 +1,10 @@
 # 更新日志
 
+## 0.8.1
+
+- 网络：修复自定义模型供应商使用非默认端口（如局域网 `http://<ip>:<port>`）时被 Tauri HTTP scope 拦截并报 `url not allowed on the configured scope` 的问题。
+- MCP：忽略客户端新版协议探测回退到旧版握手时产生的噪音错误日志，仅支持旧版协议的服务器可正常连接。
+
 ## 0.8.0
 
 - GenUI：接入 `@json-render/core`、`@json-render/react` 与 `@json-render/shadcn`，提供 16 个问答场景组件（含新增 `FlowDiagram`、`Steps`、`Metric`、`CodeBlock`）与 `submitToChat` 交互回传；在「设置 → 通用」新增「生成式 UI」开关（默认关闭）。
