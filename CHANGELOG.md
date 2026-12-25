@@ -3,7 +3,6 @@
 ## 0.8.1
 
 - 网络：修复自定义模型供应商使用非默认端口（如局域网 `http://<ip>:<port>`）时被 Tauri HTTP scope 拦截并报 `url not allowed on the configured scope` 的问题。
-- MCP：忽略客户端新版协议探测回退到旧版握手时产生的噪音错误日志，仅支持旧版协议的服务器可正常连接。
 
 ## 0.8.0
 
